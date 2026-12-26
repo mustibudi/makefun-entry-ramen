@@ -10,6 +10,7 @@ import zlib
 from pathlib import Path
 
 W = H = 1024
+OUTPUT = Path("/output/entry.png")
 
 
 class Canvas:
@@ -17,6 +18,8 @@ class Canvas:
         self.px = bytearray(W * H * 3)
 
     def set(self, x, y, color, alpha=1.0):
+        # Clamp blending so callers can pass slightly loose values safely.
+        alpha = max(0.0, min(1.0, alpha))
         if 0 <= x < W and 0 <= y < H:
             i = (y * W + x) * 3
             if alpha >= 1.0:
@@ -349,11 +352,9 @@ def draw():
     return c
 
 
-OUTPUT = "/output/entry.png"
-
-
 def main():
     """Render the scene and save it to the entry output path."""
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     draw().save(OUTPUT)
 
 
